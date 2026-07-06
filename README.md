@@ -1,160 +1,282 @@
-══════════════════════════════════════════════════════════════
-  FAKE NEWS DETECTOR v2  —  WELFake + SHAP + MySQL
-══════════════════════════════════════════════════════════════
+# Fake News Detector v2
+### WELFake + SHAP + MySQL
 
-QUICK START
-───────────
-  1. pip install scikit-learn matplotlib shap pillow mysql-connector-python
-  2. Set up MySQL (see section below)
-  3. Place ALL .pkl files in the same folder as fake_news_app.py
-  4. Edit DB_CONFIG at the top of fake_news_app.py
-  5. python fake_news_app.py
+A desktop application for fake news detection built using Logistic Regression, TF-IDF, SHAP Explainability, Tkinter, and MySQL.
 
-  If you want to retrain from scratch:
-  6. Place WELFake_Dataset.csv in the same folder
-  7. python train_model_v2.py    (generates new .pkl files)
+# Dataset
 
+> **Note:** `WELFake_Dataset.csv` is NOT included in this repository because it exceeds GitHub's 100 MB file size limit.
 
-FILES IN THIS PACKAGE
-─────────────────────
-  fake_news_app.py        Main Tkinter application
-  train_model_v2.py       Offline training pipeline (run once)
+Download the dataset from:
+https://www.kaggle.com/datasets/saurabhshahane/fake-news-classification
 
-  model_v2.pkl            Logistic Regression (balanced, 96% acc)
-  tfidf_v2.pkl            TF-IDF vectorizer (25k features)
-  nb_v2.pkl               Naive Bayes (comparison, 87% acc)
-  label_stats_v2.pkl      Training metrics for the app dashboard
-  shap_bg_v2.pkl          500-sample SHAP background matrix
+After downloading, place `WELFake_Dataset.csv` in the project root directory before retraining the model.
 
-  plots_v2/               Evaluation charts
-    confusion_matrices.png
-    model_comparison.png
-    label_distribution.png
+------------------------------
 
+# Quick Start
 
-MYSQL SETUP
-───────────
-  Run these commands in your MySQL shell (e.g. mysql -u root -p):
+### Install dependencies
 
-    CREATE DATABASE fakenews_db;
-    CREATE USER 'fakenews'@'localhost' IDENTIFIED BY 'your_password';
-    GRANT ALL PRIVILEGES ON fakenews_db.* TO 'fakenews'@'localhost';
-    FLUSH PRIVILEGES;
+```bash
+pip install scikit-learn matplotlib shap pillow mysql-connector-python
+```
 
-  Then edit DB_CONFIG in fake_news_app.py:
+### Configure MySQL
+Follow the setup instructions below.
 
-    DB_CONFIG = {
-        "host":     "localhost",
-        "port":     3306,
-        "user":     "fakenews",
-        "password": "your_password",     ← change this
-        "database": "fakenews_db",
-    }
+### Place the following files in the same folder as `fake_news_app.py`
 
-  The app auto-creates the table on first launch.
-  If you had an older version: the app auto-migrates (adds new columns).
+- model_v2.pkl
+- tfidf_v2.pkl
+- nb_v2.pkl
+- label_stats_v2.pkl
+- shap_bg_v2.pkl
 
+### Edit `DB_CONFIG` inside `fake_news_app.py`
 
-MYSQL TABLE SCHEMA
-──────────────────
-  CREATE TABLE predictions (
-      id          INT AUTO_INCREMENT PRIMARY KEY,
-      ts          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      input_txt   TEXT     NOT NULL,
-      source      VARCHAR(20),    -- 'text' or 'image'
-      label       VARCHAR(10),    -- 'REAL' or 'FAKE'
-      confidence  FLOAT,
-      sentiment   VARCHAR(30),    -- 'Positive ↑' / 'Negative ↓' / 'Neutral →'
-      sens_score  INT,            -- sensationalism 0-100
-      read_score  FLOAT,          -- Flesch-Kincaid score
-      word_count  INT,
-      INDEX idx_ts (ts),
-      INDEX idx_label (label)
-  );
+### Run the application
 
+```bash
+python fake_news_app.py
+```
 
-OPTIONAL: IMAGE / OCR
-─────────────────────
-  pip install opencv-python-headless pytesseract pillow
-  Install Tesseract:
-    Windows : https://github.com/UB-Mannheim/tesseract/wiki
-    Ubuntu  : sudo apt install tesseract-ocr
-    macOS   : brew install tesseract
+### To retrain the model
 
+1. Download `WELFake_Dataset.csv` from the link above.
+2. Place it in the project folder.
+3. Run
 
-APP FEATURES
-────────────
-  🔎 Analyse   — Paste article text or upload an image
-                 → Verdict (REAL / FAKE) with confidence bar
-                 → 4 metric cards: Sentiment, Sensationalism,
-                   Readability, Word Count
-                 → 6-point reasoning panel explaining WHY
+```bash
+python train_model_v2.py
+```
 
-  🧩 SHAP      — Per-word contribution waterfall chart
-                 → Shows which words pushed toward REAL/FAKE
-                 → Scrollable feature breakdown table
+------------------------------
 
-  🕒 History   — Scrollable MySQL-backed prediction log
-                 → Columns: time, source, verdict, confidence,
-                   sentiment, sensationalism, word count, preview
+# Project Files
 
-  📊 Analytics — Live charts from MySQL data:
-                 → Training dataset distribution
-                 → Model performance comparison (LR vs NB)
-                 → Your prediction breakdown (pie chart)
-                 → Confidence distribution histogram
+### Main Application
 
-  ℹ️  About    — Model stats, pipeline info, DB status
+- `fake_news_app.py` – Tkinter GUI application
+- `train_model_v2.py` – Offline training pipeline
 
+### Trained Models
 
-MODEL RESULTS  (WELFake 72,134 articles, 80/20 split)
-──────────────────────────────────────────────────────
-  Logistic Regression (balanced)
-    Accuracy  : 96.01%
-    Precision : 96.02%
-    Recall    : 96.01%
-    F1-Score  : 96.01%
+- `model_v2.pkl` – Logistic Regression model (96% accuracy)
+- `tfidf_v2.pkl` – TF-IDF Vectorizer (25K features)
+- `nb_v2.pkl` – Naive Bayes model
+- `label_stats_v2.pkl` – Training statistics
+- `shap_bg_v2.pkl` – SHAP background matrix
 
-  Naive Bayes
-    Accuracy  : 86.83%
-    F1-Score  : 86.82%
+### Evaluation Plots
 
-  NOTE on borderline predictions:
-  WELFake training data is dominated by political/US news.
-  Neutral factual articles (finance, science, sports) may
-  show lower confidence (50-65%) — this is expected.
-  The model is most reliable for clearly sensational/
-  clickbait content vs. structured news reporting.
+```
+plots_v2/
+├── confusion_matrices.png
+├── model_comparison.png
+└── label_distribution.png
+```
 
+------------------------------
 
-LABEL CONVENTION
-────────────────
-  WELFake raw labels are counter-intuitive:
-    original 0 = Reuters/NYT/AP style = REAL journalism
-    original 1 = Partisan/clickbait   = FAKE content
+# 🗄 MySQL Setup
 
-  train_model_v2.py flips them (label_fixed = 1 - label):
-    model output 1 = REAL
-    model output 0 = FAKE
+Run the following commands:
 
+```sql
+CREATE DATABASE fakenews_db;
 
-DEPENDENCIES
-────────────
-  Required:
-    scikit-learn >= 1.3
-    matplotlib >= 3.7
-    numpy
-    pandas
-    shap
-    mysql-connector-python
+CREATE USER 'fakenews'@'localhost'
+IDENTIFIED BY 'your_password';
 
-  Optional (OCR):
-    opencv-python-headless
-    pytesseract
-    pillow
-    Tesseract OCR binary
+GRANT ALL PRIVILEGES
+ON fakenews_db.*
+TO 'fakenews'@'localhost';
 
-  Install all:
-    pip install scikit-learn matplotlib numpy pandas shap \
-                mysql-connector-python pillow \
-                opencv-python-headless pytesseract easyocr
+FLUSH PRIVILEGES;
+```
+
+Update `DB_CONFIG` inside `fake_news_app.py`
+
+```python
+DB_CONFIG = {
+    "host": "localhost",
+    "port": 3306,
+    "user": "fakenews",
+    "password": "your_password",
+    "database": "fakenews_db",
+}
+```
+
+The application automatically creates and updates the database table on first launch.
+
+------------------------------
+
+# Database Schema
+
+```sql
+CREATE TABLE predictions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ts DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    input_txt TEXT NOT NULL,
+    source VARCHAR(20),
+    label VARCHAR(10),
+    confidence FLOAT,
+    sentiment VARCHAR(30),
+    sens_score INT,
+    read_score FLOAT,
+    word_count INT,
+    INDEX idx_ts (ts),
+    INDEX idx_label (label)
+);
+```
+
+------------------------------
+
+# OCR Support (Optional)
+
+Install dependencies
+
+```bash
+pip install opencv-python-headless pytesseract pillow
+```
+
+Install Tesseract OCR
+
+- Windows: https://github.com/UB-Mannheim/tesseract/wiki
+- Ubuntu:
+
+```bash
+sudo apt install tesseract-ocr
+```
+
+- macOS
+
+```bash
+brew install tesseract
+```
+
+------------------------------
+
+# Features
+
+### Fake News Analysis
+
+- Predicts **REAL** or **FAKE**
+- Confidence score
+- Sentiment Analysis
+- Sensationalism Score
+- Readability Score
+- Word Count
+- Six-point reasoning panel
+
+------------------------------
+
+### SHAP Explainability
+
+- Waterfall visualization
+- Word-level feature importance
+- Scrollable feature contribution table
+
+------------------------------
+
+### Prediction History
+
+Stored in MySQL with
+
+- Timestamp
+- Input Source
+- Prediction
+- Confidence
+- Sentiment
+- Sensationalism
+- Word Count
+
+------------------------------
+
+### Analytics Dashboard
+
+Includes
+
+- Dataset Distribution
+- Model Comparison
+- User Prediction Breakdown
+- Confidence Histogram
+
+---
+
+### About Page
+
+Displays
+
+- Model Information
+- Performance Statistics
+- Database Status
+
+-------------------------------
+
+# Model Performance
+
+Dataset:
+**WELFake (72,134 news articles)**
+
+Train/Test Split:
+**80 : 20**
+
+## Logistic Regression
+
+- Accuracy: **96.01%**
+- Precision: **96.02%**
+- Recall: **96.01%**
+- F1 Score: **96.01%**
+
+## Naive Bayes
+
+- Accuracy: **86.83%**
+- F1 Score: **86.82%**
+
+---------------------------------
+
+# Note
+
+The WELFake dataset primarily contains political and U.S. news articles.
+
+Neutral articles (finance, sports, science, etc.) may receive lower confidence scores (50–65%), which is expected.
+
+------------------------------
+
+# Label Mapping
+
+Original dataset labels
+
+```
+0 → REAL Journalism
+1 → FAKE / Clickbait
+```
+
+The training pipeline flips the labels
+
+```
+1 → REAL
+0 → FAKE
+```
+
+------------------------------
+
+# Dependencies
+
+### Required
+
+- scikit-learn >= 1.3
+- numpy
+- pandas
+- matplotlib
+- shap
+- mysql-connector-python
+- pillow
+
+### Optional
+
+- opencv-python-headless
+- pytesseract
+- easyocr
