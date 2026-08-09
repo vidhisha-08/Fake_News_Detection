@@ -1,7 +1,7 @@
 # Fake News Detector v2
-### WELFake + SHAP + MySQL
+### WELFake + MySQL
 
-A desktop application for fake news detection built using Logistic Regression, TF-IDF, SHAP Explainability, Tkinter, and MySQL.
+A desktop application for fake news detection built using Logistic Regression, TF-IDF, Tkinter, and MySQL.
 
 # Dataset
 
@@ -19,7 +19,7 @@ After downloading, place `WELFake_Dataset.csv` in the project root directory bef
 ### Install dependencies
 
 ```bash
-pip install scikit-learn matplotlib shap pillow mysql-connector-python
+pip install scikit-learn matplotlib pillow mysql-connector-python
 ```
 
 ### Configure MySQL
@@ -31,7 +31,6 @@ Follow the setup instructions below.
 - tfidf_v2.pkl
 - nb_v2.pkl
 - label_stats_v2.pkl
-- shap_bg_v2.pkl
 
 ### Edit `DB_CONFIG` inside `fake_news_app.py`
 
@@ -48,7 +47,7 @@ python fake_news_app.py
 3. Run
 
 ```bash
-python train_model_v2.py
+python train_model.py
 ```
 
 ------------------------------
@@ -58,7 +57,7 @@ python train_model_v2.py
 ### Main Application
 
 - `fake_news_app.py` – Tkinter GUI application
-- `train_model_v2.py` – Offline training pipeline
+- `train_model.py` – Offline training pipeline
 
 ### Trained Models
 
@@ -66,7 +65,6 @@ python train_model_v2.py
 - `tfidf_v2.pkl` – TF-IDF Vectorizer (25K features)
 - `nb_v2.pkl` – Naive Bayes model
 - `label_stats_v2.pkl` – Training statistics
-- `shap_bg_v2.pkl` – SHAP background matrix
 
 ### Evaluation Plots
 
@@ -172,14 +170,6 @@ brew install tesseract
 
 ------------------------------
 
-### SHAP Explainability
-
-- Waterfall visualization
-- Word-level feature importance
-- Scrollable feature contribution table
-
-------------------------------
-
 ### Prediction History
 
 Stored in MySQL with
@@ -271,7 +261,6 @@ The training pipeline flips the labels
 - numpy
 - pandas
 - matplotlib
-- shap
 - mysql-connector-python
 - pillow
 
